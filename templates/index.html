@@ -1,0 +1,365 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Phishing Detection</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #0b1220;
+            color: #e2e8f0;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 760px;
+            background: #151f30;
+            border: 1px solid #263449;
+            border-radius: 18px;
+            padding: 35px;
+            box-shadow: 0 15px 45px rgba(0,0,0,.3);
+        }
+
+        .icon {
+            font-size: 42px;
+        }
+
+        .status {
+            color: #38bdf8;
+            font-size: 13px;
+            letter-spacing: 2px;
+            font-weight: bold;
+            margin-top: 12px;
+        }
+
+        h1 {
+            color: white;
+            font-size: 29px;
+            margin: 12px 0;
+        }
+
+        .description {
+            color: #94a3b8;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 180px;
+            padding: 16px;
+            background: #0b1220;
+            color: white;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            font-size: 15px;
+            resize: vertical;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: #38bdf8;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        button {
+            padding: 13px 20px;
+            border: none;
+            border-radius: 9px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .analyze {
+            flex: 1;
+            background: #0284c7;
+            color: white;
+        }
+
+        .analyze:hover {
+            background: #0369a1;
+        }
+
+        .clear {
+            background: #334155;
+            color: white;
+        }
+
+        .result {
+            margin-top: 28px;
+            padding: 22px;
+            border-radius: 12px;
+        }
+
+        .phishing {
+            background: #351b25;
+            border: 1px solid #ef4444;
+        }
+
+        .legitimate {
+            background: #123526;
+            border: 1px solid #22c55e;
+        }
+
+        .error {
+            background: #3b2d12;
+            border: 1px solid #eab308;
+        }
+
+        .result h2 {
+            margin: 0 0 10px;
+            font-size: 22px;
+        }
+
+        .result p {
+            line-height: 1.6;
+            color: #d1d5db;
+        }
+
+        .probability-section {
+            margin-top: 24px;
+            text-align: left;
+        }
+
+        .probability-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .probability-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 9px;
+            font-size: 14px;
+        }
+
+        .bar {
+            width: 100%;
+            height: 11px;
+            background: #263449;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 19px;
+        }
+
+        .fill {
+            height: 100%;
+            border-radius: 20px;
+        }
+
+        .red-fill {
+            background: #ef4444;
+        }
+
+        .green-fill {
+            background: #22c55e;
+        }
+
+        .note {
+            color: #94a3b8;
+            font-size: 12px;
+            line-height: 1.6;
+            margin-top: 20px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                padding: 22px;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="icon">🛡️</div>
+
+    <div class="status">CYBERSECURITY TOOL</div>
+
+    <h1>Email Phishing Detection</h1>
+
+    <p class="description">
+        Analyze email messages using machine learning
+        to identify potential phishing attempts.
+    </p>
+
+    <form method="POST">
+
+        <label for="email_text">Email Message</label>
+
+        <textarea
+            id="email_text"
+            name="email_text"
+            placeholder="Paste your email message here..."
+            required>{{ email_text }}</textarea>
+
+        <div class="buttons">
+            <button type="submit" class="analyze">
+                🔍 Analyze Email
+            </button>
+
+            <button type="button" class="clear" onclick="clearForm()">
+                Clear
+            </button>
+        </div>
+
+    </form>
+
+    {% if result == "Phishing" %}
+
+    <div class="result phishing" id="result">
+
+        <h2>⚠️ Phishing Detected</h2>
+
+        <p>{{ message }}</p>
+
+        <div class="probability-section">
+
+            <div class="probability-title">
+                Classification Probabilities
+            </div>
+
+            <div class="probability-row">
+                <span>Phishing</span>
+                <strong>{{ phishing_probability }}%</strong>
+            </div>
+
+            <div class="bar">
+                <div class="fill red-fill"
+                     style="width: {{ phishing_probability }}%;">
+                </div>
+            </div>
+
+            <div class="probability-row">
+                <span>Legitimate</span>
+                <strong>{{ legitimate_probability }}%</strong>
+            </div>
+
+            <div class="bar">
+                <div class="fill green-fill"
+                     style="width: {{ legitimate_probability }}%;">
+                </div>
+            </div>
+
+        </div>
+
+        <div class="note">
+            These percentages represent the model's estimated
+            classification probabilities, not a guarantee.
+        </div>
+
+    </div>
+
+    {% elif result == "Legitimate" %}
+
+    <div class="result legitimate" id="result">
+
+        <h2>✅ Legitimate Email</h2>
+
+        <p>{{ message }}</p>
+
+        <div class="probability-section">
+
+            <div class="probability-title">
+                Classification Probabilities
+            </div>
+
+            <div class="probability-row">
+                <span>Phishing</span>
+                <strong>{{ phishing_probability }}%</strong>
+            </div>
+
+            <div class="bar">
+                <div class="fill red-fill"
+                     style="width: {{ phishing_probability }}%;">
+                </div>
+            </div>
+
+            <div class="probability-row">
+                <span>Legitimate</span>
+                <strong>{{ legitimate_probability }}%</strong>
+            </div>
+
+            <div class="bar">
+                <div class="fill green-fill"
+                     style="width: {{ legitimate_probability }}%;">
+                </div>
+            </div>
+
+        </div>
+
+        <div class="note">
+            These percentages represent the model's estimated
+            classification probabilities, not a guarantee.
+        </div>
+
+    </div>
+
+    {% elif result %}
+
+    <div class="result error" id="result">
+        <h2>Notice</h2>
+        <p>{{ message }}</p>
+    </div>
+
+    {% endif %}
+
+    <div class="footer">
+        Email Phishing Detection System | Machine Learning Project
+    </div>
+
+</div>
+
+<script>
+    function clearForm() {
+        document.getElementById("email_text").value = "";
+
+        const result = document.getElementById("result");
+
+        if (result) {
+            result.remove();
+        }
+    }
+</script>
+
+</body>
+</html>
